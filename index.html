@@ -1,0 +1,1203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07090f">
+<meta name="description" content="Iron Rails — Train Generator & Racing Simulator. Collect, race, and unlock legendary trains.">
+<meta property="og:title" content="Iron Rails">
+<meta property="og:description" content="Generate trains. Race them. Collect legendaries.">
+<title>IRON RAILS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow+Condensed:wght@400;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   IRON RAILS v3 — Full Cinematic Build
+   5 screens · localStorage · Web Audio
+═══════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --void:#07090f;--deep:#0c0e1a;--panel:#12152a;--card:#181c30;
+  --border:#222540;--border2:#2e3350;
+  --gold:#f0a500;--red:#e83030;--blue:#2858c8;--green:#22c55e;
+  --smoke:#6b7280;--cream:#e8eaf6;--cream2:#b0b8d0;
+  --fh:'Russo One',sans-serif;
+  --fb:'Barlow Condensed',sans-serif;
+  --fm:'Share Tech Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--void);color:var(--cream);font-family:var(--fb)}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:#252840;border-radius:2px}
+
+/* ── SCREEN SYSTEM ── */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow:hidden;z-index:1}
+.screen.active{display:flex}
+
+/* ══════════════════════════════════════
+   SCREEN 1 — HOMEPAGE
+══════════════════════════════════════ */
+#s-home{background:var(--void)}
+.home-sky{position:absolute;inset:0;overflow:hidden;
+  background:linear-gradient(180deg,#050818 0%,#091230 40%,#0f1a2a 65%,#141e30 100%)}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) var(--dl,0s) ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.15}100%{opacity:.9}}
+
+/* Mountains */
+.mtn{position:absolute;bottom:116px;width:0;height:0}
+.mtn-a{left:-10px;border-left:70px solid transparent;border-right:110px solid transparent;border-bottom:155px solid #090e1e}
+.mtn-b{left:90px;border-left:55px solid transparent;border-right:80px solid transparent;border-bottom:115px solid #0c1228}
+.mtn-c{right:10px;border-left:90px solid transparent;border-right:65px solid transparent;border-bottom:140px solid #090e1e}
+.mtn-d{right:90px;border-left:65px solid transparent;border-right:50px solid transparent;border-bottom:105px solid #0c1228}
+.mtn-snow{position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0}
+.mtn-a .mtn-snow{border-left:18px solid transparent;border-right:22px solid transparent;border-bottom:30px solid rgba(180,200,230,.12)}
+.mtn-c .mtn-snow{border-left:20px solid transparent;border-right:15px solid transparent;border-bottom:28px solid rgba(180,200,230,.1)}
+
+/* Track & train */
+.home-track{position:absolute;bottom:0;left:0;right:0;height:120px;overflow:hidden}
+.home-ground{position:absolute;bottom:0;left:0;right:0;height:75px;
+  background:linear-gradient(180deg,#182040 0%,#0d1228 100%)}
+.home-rail-top{position:absolute;bottom:58px;left:0;right:0;height:2px;background:#5a4a30}
+.home-rail-bot{position:absolute;bottom:50px;left:0;right:0;height:2px;background:#5a4a30}
+.home-ties{position:absolute;bottom:46px;left:0;right:0;height:14px;
+  background:repeating-linear-gradient(90deg,#2a2018 0,#2a2018 7px,transparent 7px,transparent 28px);
+  animation:ties-scroll .8s linear infinite}
+@keyframes ties-scroll{to{background-position:-28px 0}}
+
+.home-train{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:flex-end;
+  animation:home-bounce .22s ease-in-out infinite alternate}
+@keyframes home-bounce{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-2px)}}
+
+/* Locomotive */
+.loco{width:96px;height:52px;position:relative;flex-shrink:0}
+.loco-body{position:absolute;inset:0;background:linear-gradient(180deg,#c0280a 0%,#8a1808 100%);border-radius:5px 12px 4px 4px}
+.loco-nose{position:absolute;right:-12px;top:12px;bottom:0;width:14px;background:#8a1808;border-radius:0 4px 4px 0}
+.loco-headlight{position:absolute;right:-16px;top:18px;width:8px;height:8px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 14px var(--gold),0 0 6px #fff}
+.loco-cab{position:absolute;top:-20px;right:6px;width:34px;height:22px;
+  background:#6a1006;border-radius:4px 4px 0 0}
+.loco-cab-window{position:absolute;top:4px;left:4px;right:4px;height:8px;
+  background:rgba(100,180,255,.3);border-radius:2px}
+.loco-stack{position:absolute;top:-32px;left:16px;width:13px;height:18px;
+  background:#1a1a1a;border-radius:3px 3px 0 0}
+.loco-stripe{position:absolute;top:16px;left:0;right:0;height:4px;background:rgba(240,165,0,.5)}
+.loco-wheel{position:absolute;bottom:-9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#555,#222);
+  border:2.5px solid #777;animation:spin var(--ws,.4s) linear infinite}
+.lw1{left:8px;width:18px;height:18px}
+.lw2{left:28px;width:18px;height:18px}
+.lw3{left:50px;width:18px;height:18px}
+.lw4{left:68px;width:14px;height:14px;bottom:-7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.steam-group{position:absolute;top:-10px;left:16px;display:flex;gap:3px}
+.steam-p{width:9px;height:9px;border-radius:50%;background:rgba(200,215,235,.4);
+  animation:steam-rise .75s var(--sd,0s) ease-out infinite}
+@keyframes steam-rise{0%{transform:translateY(0) scale(.5);opacity:.7}100%{transform:translateY(-24px) scale(2.2);opacity:0}}
+
+.car{width:62px;height:40px;border-radius:3px 3px 4px 4px;margin-left:4px;flex-shrink:0;position:relative}
+.car-wheel{position:absolute;bottom:-9px;width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#444,#1a1a1a);border:2px solid #666;
+  animation:spin .4s linear infinite}
+.cw1{left:6px}.cw2{left:38px}
+.car1{background:linear-gradient(180deg,#3a5080,#253560)}
+.car2{background:linear-gradient(180deg,#503820,#342510)}
+
+/* Home content */
+.home-content{position:relative;z-index:5;flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:1rem;padding-bottom:130px}
+.home-logo{font-family:var(--fh);font-size:clamp(3rem,12vw,5.5rem);letter-spacing:6px;
+  line-height:1;color:#fff;text-shadow:0 0 50px rgba(240,165,0,.2)}
+.home-logo em{color:var(--gold);font-style:normal}
+.home-tagline{font-family:var(--fm);font-size:.7rem;letter-spacing:6px;color:var(--smoke);margin:.4rem 0 1.25rem;text-transform:uppercase}
+.live-conditions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem}
+.cond-chip{font-family:var(--fm);font-size:.6rem;letter-spacing:2px;
+  padding:4px 10px;border-radius:20px;border:1px solid var(--border2);color:var(--smoke)}
+.cond-chip.hot{border-color:var(--gold);color:var(--gold);background:rgba(240,165,0,.06)}
+.start-btn{font-family:var(--fh);font-size:clamp(1.4rem,5vw,1.9rem);letter-spacing:4px;
+  background:linear-gradient(135deg,#b02208,#e83030,#b02208);background-size:200% auto;
+  animation:btn-shift 3s linear infinite;
+  border:none;border-radius:12px;color:#fff;padding:1rem 2.8rem;
+  box-shadow:0 6px 32px rgba(232,48,48,.5);transition:transform .12s,filter .12s;
+  position:relative;overflow:hidden}
+.start-btn::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.1) 0%,transparent 55%)}
+.start-btn:hover{transform:scale(1.04);filter:brightness(1.12)}
+.start-btn:active{transform:scale(.97)}
+@keyframes btn-shift{to{background-position:200% center}}
+
+.home-top-nav{position:absolute;top:.75rem;right:.75rem;z-index:10;display:flex;gap:6px}
+.icon-btn{background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:6px 12px;font-family:var(--fm);font-size:.62rem;
+  letter-spacing:1px;color:var(--smoke);transition:all .15s}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+.g-badge{background:var(--red);color:#fff;border-radius:10px;
+  padding:1px 5px;font-size:.55rem;margin-left:4px;vertical-align:middle}
+
+/* ══════════════════════════════════════
+   SCREEN 2 — RACE DAY CONFIG
+══════════════════════════════════════ */
+#s-raceday{background:var(--void)}
+.screen-header{flex-shrink:0;
+  background:rgba(12,14,26,.96);border-bottom:1px solid var(--border);
+  padding:.65rem 1rem;display:flex;align-items:center;gap:.75rem}
+.back-btn{background:none;border:1px solid var(--border);border-radius:6px;
+  padding:5px 12px;color:var(--smoke);font-family:var(--fm);font-size:.62rem;
+  letter-spacing:1px;transition:all .15s}
+.back-btn:hover{border-color:var(--gold);color:var(--gold)}
+.screen-title{font-family:var(--fh);font-size:.95rem;letter-spacing:3px;color:var(--gold);flex:1}
+.sound-btn{background:none;border:1px solid var(--border);border-radius:6px;
+  padding:5px 9px;font-size:.9rem;transition:all .15s}
+.sound-btn:hover{border-color:var(--gold)}
+
+.raceday-body{flex:1;overflow-y:auto;padding:.85rem}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:.75rem}
+.config-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem}
+.config-label{font-family:var(--fm);font-size:.58rem;letter-spacing:3px;
+  color:var(--smoke);text-transform:uppercase;margin-bottom:.6rem}
+.opt-group{display:flex;flex-wrap:wrap;gap:5px}
+.opt-btn{font-family:var(--fb);font-size:.78rem;font-weight:700;letter-spacing:.5px;
+  border:1px solid var(--border);border-radius:6px;padding:5px 9px;
+  color:var(--smoke);background:none;transition:all .15s}
+.opt-btn:hover{border-color:var(--border2);color:var(--cream)}
+.opt-btn.sel{background:rgba(240,165,0,.1);border-color:var(--gold);color:var(--gold)}
+
+/* Forecast card */
+.forecast-card{background:linear-gradient(135deg,rgba(20,24,50,.9),rgba(10,12,22,.9));
+  border:1px solid var(--border2);border-radius:10px;
+  padding:1rem;margin-bottom:.75rem;text-align:center}
+.forecast-icon{font-size:2.8rem;display:block;margin-bottom:.3rem}
+.forecast-name{font-family:var(--fh);font-size:1.1rem;letter-spacing:2px;color:var(--cream)}
+.forecast-detail{font-family:var(--fm);font-size:.6rem;letter-spacing:2px;
+  color:var(--smoke);margin-top:.25rem}
+.traction-row{display:flex;align-items:center;gap:.5rem;justify-content:center;margin-top:.65rem}
+.traction-lbl{font-family:var(--fm);font-size:.58rem;letter-spacing:2px;color:var(--smoke)}
+.traction-track{width:110px;height:5px;background:#0f1020;border-radius:3px;overflow:hidden}
+.traction-fill{height:100%;border-radius:3px;transition:width .5s,background .5s}
+.traction-pct{font-family:var(--fm);font-size:.6rem;color:var(--smoke);min-width:26px}
+
+.race-launch-btn{width:100%;font-family:var(--fh);font-size:1.2rem;letter-spacing:3px;
+  background:linear-gradient(135deg,#1a3a8a,#2858c8);border:none;border-radius:10px;
+  color:#fff;padding:.85rem;box-shadow:0 4px 22px rgba(40,88,200,.4);
+  transition:transform .12s,filter .12s}
+.race-launch-btn:hover{transform:scale(1.02);filter:brightness(1.1)}
+.race-launch-btn:active{transform:scale(.97)}
+
+/* ══════════════════════════════════════
+   SCREEN 3 — CINEMATIC INTRO
+══════════════════════════════════════ */
+#s-intro{background:var(--void);align-items:center;justify-content:center}
+.intro-wrap{text-align:center;padding:1rem;width:100%;max-width:460px}
+.intro-cond-banner{font-family:var(--fm);font-size:.68rem;letter-spacing:5px;
+  color:var(--gold);text-transform:uppercase;margin-bottom:1rem;
+  animation:slide-down .45s ease}
+@keyframes slide-down{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+
+.intro-vs-grid{display:grid;grid-template-columns:1fr 36px 1fr;gap:.6rem;
+  align-items:center;margin-bottom:1.5rem}
+.intro-card{background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:.85rem}
+.intro-card.left{animation:slide-left .4s cubic-bezier(.34,1.56,.64,1)}
+.intro-card.right{animation:slide-right .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slide-left{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes slide-right{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+
+.intro-loco{font-size:2.6rem;display:block;margin-bottom:.3rem}
+.rarity-badge{font-family:var(--fm);font-size:.55rem;letter-spacing:2px;
+  padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:.4rem}
+.r-legendary{background:rgba(240,165,0,.18);color:var(--gold)}
+.r-epic{background:rgba(192,100,255,.18);color:#c064ff}
+.r-rare{background:rgba(56,128,232,.18);color:#5090f0}
+.r-common{background:#1c1f30;color:#555}
+.intro-train-name{font-family:var(--fh);font-size:.88rem;color:var(--cream);line-height:1.1}
+.intro-train-ability{font-family:var(--fm);font-size:.58rem;color:var(--smoke);margin-top:.2rem}
+.intro-stat-bars{margin-top:.5rem;display:flex;flex-direction:column;gap:3px}
+.isb-row{display:flex;align-items:center;gap:4px}
+.isb-lbl{font-family:var(--fm);font-size:.52rem;color:#2a2d45;width:18px}
+.isb-track{flex:1;height:3px;background:#0f1020;border-radius:2px;overflow:hidden}
+.isb-fill{height:100%;border-radius:2px}
+
+.intro-vs-divider{font-family:var(--fh);font-size:1.3rem;color:#252840;text-align:center}
+
+.intro-countdown{font-family:var(--fh);font-size:4.5rem;color:var(--gold);
+  text-shadow:0 0 35px rgba(240,165,0,.55);line-height:1;
+  animation:count-pop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes count-pop{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+.intro-go{color:var(--red);text-shadow:0 0 35px rgba(232,48,48,.6)}
+.intro-weather-tag{font-family:var(--fm);font-size:.6rem;letter-spacing:3px;
+  color:var(--smoke);margin-top:.4rem}
+
+/* ══════════════════════════════════════
+   SCREEN 4 — RACE ARENA
+══════════════════════════════════════ */
+#s-race{background:var(--void)}
+.race-topbar{flex-shrink:0;background:rgba(7,9,15,.92);border-bottom:1px solid var(--border);
+  padding:.45rem .75rem;display:flex;align-items:center;justify-content:space-between}
+.race-timer-display{font-family:var(--fh);font-size:1.15rem;color:var(--gold);letter-spacing:3px}
+.race-cond-label{font-family:var(--fm);font-size:.58rem;letter-spacing:2px;color:var(--smoke)}
+.skip-btn{font-family:var(--fm);font-size:.62rem;letter-spacing:2px;
+  background:none;border:1px solid var(--border);border-radius:5px;
+  color:var(--smoke);padding:4px 10px;transition:all .15s}
+.skip-btn:hover{border-color:var(--border2);color:var(--cream)}
+
+/* Arena */
+.race-arena{position:relative;flex:1;overflow:hidden;
+  background:linear-gradient(180deg,#050c1a 0%,#091525 50%,#122038 75%,#182840 100%)}
+
+/* Weather particles */
+.wx-layer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.wx-rain{position:absolute;width:1.5px;border-radius:1px;
+  background:linear-gradient(180deg,transparent,rgba(140,190,255,.5));
+  animation:rain-fall linear infinite;transform:skewX(10deg)}
+@keyframes rain-fall{from{top:-20px}to{top:110%}}
+.wx-snow{position:absolute;color:rgba(200,225,255,.7);animation:snow-drift linear infinite}
+@keyframes snow-drift{
+  0%{transform:translateY(-10px) translateX(0)}
+  50%{transform:translateY(50%) translateX(8px)}
+  100%{transform:translateY(110%) translateX(-5px)}
+}
+.wx-lightning{position:absolute;inset:0;background:rgba(100,120,255,.15);
+  opacity:0;pointer-events:none;z-index:4;animation:lightning-flash 4s ease infinite}
+@keyframes lightning-flash{0%,92%,96%,100%{opacity:0}93%,95%{opacity:1}}
+
+/* Ground */
+.arena-far-ground{position:absolute;bottom:95px;left:0;right:0;height:35px;
+  background:linear-gradient(180deg,#182540 0%,#1a2844 100%);
+  clip-path:polygon(0 60%,100% 0%,100% 100%,0 100%)}
+.arena-near-ground{position:absolute;bottom:0;left:0;right:0;height:100px;
+  background:linear-gradient(180deg,#1e2a44 0%,#0f1828 100%)}
+
+/* Rails */
+.rail-top{position:absolute;bottom:68px;left:0;right:0;height:3px;background:#5a4a30;
+  box-shadow:0 12px 0 #5a4a30}
+.rail-ties{position:absolute;bottom:60px;left:0;right:0;height:14px;
+  background:repeating-linear-gradient(90deg,#2a2018 0,#2a2018 8px,transparent 8px,transparent 30px);
+  animation:rail-scroll 1.2s linear infinite}
+@keyframes rail-scroll{to{background-position:-30px 0}}
+
+/* Finish flag */
+.finish-wrap{position:absolute;bottom:58px;right:66px;z-index:5}
+.finish-pole{width:3px;height:44px;background:#888}
+.finish-flag{width:22px;height:14px;
+  background:repeating-conic-gradient(#fff 0% 25%,#111 0% 50%) 0/7px 7px}
+.finish-label{font-family:var(--fm);font-size:.48rem;letter-spacing:1px;
+  color:#3a3d55;text-align:center;margin-top:2px}
+
+/* HUD */
+.race-hud{position:absolute;top:8px;left:8px;right:8px;z-index:10;
+  display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud-box{background:rgba(5,7,15,.82);border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;padding:6px 10px;width:48%;backdrop-filter:blur(4px)}
+.hud-box.right{text-align:right}
+.hud-train-name{font-family:var(--fh);font-size:.68rem;color:var(--cream2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-rarity{font-family:var(--fm);font-size:.52rem;letter-spacing:1px;color:var(--smoke)}
+.hud-hp-row{display:flex;align-items:center;gap:4px;margin-top:3px}
+.hud-box.right .hud-hp-row{flex-direction:row-reverse}
+.hud-hp-label{font-family:var(--fm);font-size:.52rem;color:var(--smoke);white-space:nowrap}
+.hud-hp-track{flex:1;height:5px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden}
+.hud-hp-fill{height:100%;border-radius:3px;transition:width .45s ease}
+.hp-green{background:#22c55e}
+.hp-yellow{background:#f59e0b}
+.hp-red{background:#ef4444;animation:hp-blink .65s ease-in-out infinite}
+@keyframes hp-blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Runners */
+.runner{position:absolute;bottom:70px;font-size:2.4rem;z-index:6;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.7));transition:none}
+.runner-tag{position:absolute;bottom:110%;left:50%;transform:translateX(-50%);
+  font-family:var(--fm);font-size:.52rem;letter-spacing:1px;
+  background:rgba(0,0,0,.75);padding:2px 7px;border-radius:3px;
+  white-space:nowrap;color:#5a6280}
+.runner.shake{animation:runner-shake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes runner-shake{
+  0%,100%{transform:translateX(0)}
+  15%{transform:translateX(-7px) rotate(-2deg)}
+  35%{transform:translateX(7px) rotate(2deg)}
+  55%{transform:translateX(-4px)}
+  75%{transform:translateX(4px)}
+}
+/* Boost sparks */
+.spark-el{position:absolute;bottom:4px;pointer-events:none;
+  width:4px;height:4px;border-radius:50%;
+  animation:spark-out .45s ease-out forwards}
+@keyframes spark-out{to{transform:translate(var(--sx),var(--sy));opacity:0;transform:scale(.3)}}
+
+/* Hit flash overlay */
+.hit-flash{position:absolute;inset:0;background:#fff;
+  opacity:0;pointer-events:none;z-index:7;transition:opacity .08s}
+.hit-flash.show{opacity:.25}
+
+/* Race log */
+.race-log-bar{flex-shrink:0;background:rgba(5,7,15,.94);
+  border-top:1px solid var(--border);padding:.5rem .85rem;min-height:48px}
+.race-log-text{font-family:var(--fm);font-size:.72rem;color:var(--smoke);line-height:1.5}
+.race-log-text strong{color:var(--cream2)}
+.ev-boost{color:var(--gold)}
+.ev-slip{color:#ef4444}
+.ev-photo{color:#f472b6}
+
+/* Result overlay */
+.race-result-overlay{position:absolute;inset:0;z-index:20;
+  background:rgba(3,5,12,.82);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;
+  opacity:0;pointer-events:none;transition:opacity .45s}
+.race-result-overlay.show{opacity:1;pointer-events:all}
+.result-win-name{font-family:var(--fh);font-size:clamp(1.6rem,5vw,2.2rem);
+  color:var(--gold);letter-spacing:3px;text-shadow:0 0 30px rgba(240,165,0,.5);
+  animation:result-pop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes result-pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.result-photo-flash{font-family:var(--fm);font-size:.7rem;letter-spacing:3px;
+  color:#f472b6;animation:blink-txt .45s ease infinite alternate}
+@keyframes blink-txt{to{opacity:.3}}
+.result-detail-text{font-family:var(--fm);font-size:.68rem;letter-spacing:2px;color:var(--smoke)}
+.result-physics-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.phys-pill{font-family:var(--fm);font-size:.6rem;letter-spacing:1px;
+  padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.05);
+  border:1px solid var(--border);color:var(--cream2)}
+.result-actions{display:flex;gap:.65rem;margin-top:.25rem}
+.res-btn{font-family:var(--fh);font-size:.78rem;letter-spacing:2px;
+  border-radius:8px;padding:.6rem 1.2rem;border:none;transition:all .12s}
+.res-again{background:var(--red);color:#fff}
+.res-again:hover{filter:brightness(1.1)}
+.res-garage{background:rgba(240,165,0,.12);border:1px solid rgba(240,165,0,.35);color:var(--gold)}
+.res-save{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#4ade80}
+
+/* ══════════════════════════════════════
+   SCREEN 5 — GARAGE
+══════════════════════════════════════ */
+#s-garage{background:var(--void)}
+.garage-body{flex:1;overflow-y:auto;padding:.85rem}
+.garage-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:.85rem}
+.g-stat{background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:.6rem;text-align:center}
+.g-stat-num{font-family:var(--fh);font-size:1.4rem;color:var(--gold)}
+.g-stat-label{font-family:var(--fm);font-size:.52rem;letter-spacing:2px;
+  color:var(--smoke);text-transform:uppercase}
+.garage-section-label{font-family:var(--fm);font-size:.6rem;letter-spacing:3px;
+  color:var(--smoke);text-transform:uppercase;margin-bottom:.6rem}
+.garage-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.garage-card{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:.85rem;position:relative;overflow:hidden;transition:border-color .15s}
+.garage-card:hover{border-color:var(--border2)}
+.gc-aura{position:absolute;inset:0;pointer-events:none;opacity:.07}
+.gc-rarity-badge{position:absolute;top:7px;right:7px}
+.gc-loco{font-size:2.1rem;display:block;margin-bottom:.25rem}
+.gc-name{font-family:var(--fh);font-size:.82rem;color:var(--cream);line-height:1.1;margin-bottom:.15rem}
+.gc-trait{font-family:var(--fm);font-size:.58rem;color:var(--smoke);margin-bottom:.4rem}
+.gc-wins{font-family:var(--fm);font-size:.58rem;letter-spacing:1px;color:var(--gold)}
+.gc-bars{display:flex;flex-direction:column;gap:3px;margin-top:.5rem}
+.gc-bar-row{display:flex;align-items:center;gap:4px}
+.gc-bar-label{font-family:var(--fm);font-size:.52rem;color:#2a2d45;width:18px}
+.gc-bar-track{flex:1;height:3px;background:#0f1020;border-radius:2px;overflow:hidden}
+.gc-bar-fill{height:100%;border-radius:2px}
+.gc-remove{position:absolute;bottom:7px;right:7px;background:none;border:none;
+  color:#2a2d45;font-size:.8rem;transition:color .15s;padding:2px}
+.gc-remove:hover{color:var(--red)}
+.garage-empty{text-align:center;padding:3rem 1rem;grid-column:1/-1;
+  font-family:var(--fh);font-size:.8rem;letter-spacing:2px;color:#1a1d30}
+.clear-all-btn{font-family:var(--fm);font-size:.6rem;letter-spacing:2px;
+  background:none;border:1px solid var(--border);border-radius:5px;
+  color:var(--smoke);padding:4px 10px;transition:all .15s}
+.clear-all-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%) translateY(12px);
+  background:rgba(18,21,42,.97);border:1px solid var(--gold);border-radius:8px;
+  padding:.45rem 1.2rem;font-family:var(--fh);font-size:.68rem;letter-spacing:2px;
+  color:var(--gold);opacity:0;transition:all .22s;pointer-events:none;
+  white-space:nowrap;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── UTILS ── */
+@keyframes fade-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fade-in{animation:fade-in .35s ease both}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════ SCREEN 1: HOME ══════════════════ -->
+<div class="screen active" id="s-home">
+  <div class="home-sky" id="homeSky"></div>
+
+  <div class="home-top-nav">
+    <button class="icon-btn" onclick="goTo('garage')">
+      🚂 GARAGE <span class="g-badge" id="homeBadge">0</span>
+    </button>
+    <button class="icon-btn sound-btn" id="soundToggleHome">🔊</button>
+  </div>
+
+  <div class="home-content">
+    <div class="home-logo">IRON <em>RAILS</em></div>
+    <div class="home-tagline">Train Racing Simulator</div>
+    <div class="live-conditions" id="liveConditions">
+      <span class="cond-chip hot" id="homeCond1">☀️ SUNNY</span>
+      <span class="cond-chip hot" id="homeCond2">🌾 FLATLANDS</span>
+      <span class="cond-chip">⚡ SPRINT</span>
+    </div>
+    <button class="start-btn" onclick="goTo('raceday')">🚂 RACE DAY</button>
+  </div>
+
+  <!-- Animated track + train -->
+  <div class="home-track">
+    <div class="home-ground"></div>
+    <div class="home-rail-top"></div>
+    <div class="home-rail-bot"></div>
+    <div class="home-ties"></div>
+    <div class="home-train">
+      <!-- Locomotive -->
+      <div class="loco">
+        <div class="loco-body">
+          <div class="loco-stripe"></div>
+          <div class="loco-cab"><div class="loco-cab-window"></div></div>
+          <div class="loco-stack">
+            <div class="steam-group">
+              <div class="steam-p" style="--sd:0s"></div>
+              <div class="steam-p" style="--sd:.2s"></div>
+              <div class="steam-p" style="--sd:.4s"></div>
+            </div>
+          </div>
+          <div class="loco-nose"></div>
+          <div class="loco-headlight"></div>
+        </div>
+        <div class="loco-wheel lw1" style="--ws:.38s"></div>
+        <div class="loco-wheel lw2" style="--ws:.38s;animation-delay:-.1s"></div>
+        <div class="loco-wheel lw3" style="--ws:.38s;animation-delay:-.2s"></div>
+        <div class="loco-wheel lw4" style="--ws:.35s"></div>
+      </div>
+      <div class="car car1"><div class="car-wheel cw1"></div><div class="car-wheel cw2"></div></div>
+      <div class="car car2"><div class="car-wheel cw1"></div><div class="car-wheel cw2"></div></div>
+    </div>
+  </div>
+  <!-- Mountains -->
+  <div class="mtn mtn-a"><div class="mtn-snow"></div></div>
+  <div class="mtn mtn-b"></div>
+  <div class="mtn mtn-c"><div class="mtn-snow"></div></div>
+  <div class="mtn mtn-d"></div>
+</div>
+
+<!-- ══════════════════ SCREEN 2: RACE DAY ══════════════════ -->
+<div class="screen" id="s-raceday">
+  <div class="screen-header">
+    <button class="back-btn" onclick="goTo('home')">← BACK</button>
+    <div class="screen-title">TODAY'S RACE DAY</div>
+    <button class="sound-btn" id="soundToggleRD">🔊</button>
+  </div>
+  <div class="raceday-body">
+    <div class="config-grid">
+      <div class="config-card">
+        <div class="config-label">🌦 Weather</div>
+        <div class="opt-group" id="weatherOpts">
+          <button class="opt-btn sel" data-val="sunny">☀️ Sunny</button>
+          <button class="opt-btn" data-val="rain">🌧 Rain</button>
+          <button class="opt-btn" data-val="snow">❄️ Snow</button>
+          <button class="opt-btn" data-val="storm">⛈ Storm</button>
+          <button class="opt-btn" data-val="fog">🌫 Fog</button>
+        </div>
+      </div>
+      <div class="config-card">
+        <div class="config-label">🏔 Terrain</div>
+        <div class="opt-group" id="terrainOpts">
+          <button class="opt-btn sel" data-val="flatlands">🌾 Flat</button>
+          <button class="opt-btn" data-val="mountains">⛰ Mtn</button>
+          <button class="opt-btn" data-val="desert">🏜 Desert</button>
+          <button class="opt-btn" data-val="arctic">🧊 Arctic</button>
+          <button class="opt-btn" data-val="volcano">🌋 Volcano</button>
+        </div>
+      </div>
+      <div class="config-card">
+        <div class="config-label">📏 Distance</div>
+        <div class="opt-group" id="trackOpts">
+          <button class="opt-btn sel" data-val="short">⚡ Sprint</button>
+          <button class="opt-btn" data-val="medium">🏁 Classic</button>
+          <button class="opt-btn" data-val="long">🌍 Epic</button>
+        </div>
+      </div>
+      <div class="config-card">
+        <div class="config-label">🎲 Train Style</div>
+        <div class="opt-group" id="styleOpts">
+          <button class="opt-btn sel" data-val="random">🎲 Random</button>
+          <button class="opt-btn" data-val="steam">♨️ Steam</button>
+          <button class="opt-btn" data-val="modern">🚄 Modern</button>
+          <button class="opt-btn" data-val="fantasy">✨ Fantasy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="forecast-card" id="forecastCard">
+      <span class="forecast-icon" id="fcIcon">☀️</span>
+      <div class="forecast-name" id="fcName">CLEAR SKIES</div>
+      <div class="forecast-detail" id="fcDetail">FULL SPEED AHEAD · NO PENALTIES</div>
+      <div class="traction-row">
+        <div class="traction-lbl">TRACTION</div>
+        <div class="traction-track"><div class="traction-fill" id="tractionBar" style="width:95%"></div></div>
+        <div class="traction-pct" id="tractionPct">95%</div>
+      </div>
+    </div>
+
+    <button class="race-launch-btn" id="launchBtn" onclick="launchIntro()">
+      ⚡ GENERATE TRAINS &amp; RACE
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════ SCREEN 3: INTRO ══════════════════ -->
+<div class="screen" id="s-intro">
+  <div class="intro-wrap">
+    <div class="intro-cond-banner" id="introBanner">TODAY'S CONDITIONS</div>
+    <div class="intro-vs-grid">
+      <div class="intro-card left" id="introCard0">
+        <span class="intro-loco" id="iLoco0">🚂</span>
+        <span class="rarity-badge r-common" id="iRarity0">COMMON</span>
+        <div class="intro-train-name" id="iName0">—</div>
+        <div class="intro-train-ability" id="iAbility0">—</div>
+        <div class="intro-stat-bars" id="iStats0"></div>
+      </div>
+      <div class="intro-vs-divider">VS</div>
+      <div class="intro-card right" id="introCard1">
+        <span class="intro-loco" id="iLoco1">🚄</span>
+        <span class="rarity-badge r-common" id="iRarity1">COMMON</span>
+        <div class="intro-train-name" id="iName1">—</div>
+        <div class="intro-train-ability" id="iAbility1">—</div>
+        <div class="intro-stat-bars" id="iStats1"></div>
+      </div>
+    </div>
+    <div class="intro-countdown" id="countdown">3</div>
+    <div class="intro-weather-tag" id="introWeatherTag"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ SCREEN 4: RACE ══════════════════ -->
+<div class="screen" id="s-race">
+  <div class="race-topbar">
+    <div class="race-timer-display" id="raceTimer">0.0s</div>
+    <div class="race-cond-label" id="raceCondLabel">—</div>
+    <button class="skip-btn" id="skipBtn" onclick="skipRace()">⏩ SKIP</button>
+  </div>
+
+  <div class="race-arena" id="raceArena">
+    <!-- Weather -->
+    <div class="wx-layer" id="wxLayer"></div>
+    <div class="wx-lightning" id="wxLightning" style="display:none"></div>
+    <!-- Hit flash -->
+    <div class="hit-flash" id="hitFlash"></div>
+    <!-- Ground -->
+    <div class="arena-far-ground"></div>
+    <div class="arena-near-ground"></div>
+    <div class="rail-top"></div>
+    <div class="rail-ties"></div>
+    <!-- Finish -->
+    <div class="finish-wrap">
+      <div class="finish-flag"></div>
+      <div class="finish-pole"></div>
+      <div class="finish-label">FINISH</div>
+    </div>
+    <!-- HUD -->
+    <div class="race-hud">
+      <div class="hud-box" id="hud0">
+        <div class="hud-train-name" id="hudName0">—</div>
+        <div class="hud-rarity" id="hudRarity0">—</div>
+        <div class="hud-hp-row">
+          <div class="hud-hp-label">HP</div>
+          <div class="hud-hp-track"><div class="hud-hp-fill hp-green" id="hudHp0" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="hud-box right" id="hud1">
+        <div class="hud-train-name" id="hudName1">—</div>
+        <div class="hud-rarity" id="hudRarity1">—</div>
+        <div class="hud-hp-row">
+          <div class="hud-hp-track"><div class="hud-hp-fill hp-green" id="hudHp1" style="width:100%"></div></div>
+          <div class="hud-hp-label">HP</div>
+        </div>
+      </div>
+    </div>
+    <!-- Runners -->
+    <div class="runner" id="runner0" style="left:40px">
+      <div class="runner-tag" id="runTag0">—</div>🚂
+    </div>
+    <div class="runner" id="runner1" style="left:40px">
+      <div class="runner-tag" id="runTag1">—</div>🚄
+    </div>
+    <!-- Result overlay -->
+    <div class="race-result-overlay" id="raceResultOverlay">
+      <div class="result-win-name" id="resultWinName">🏆 — WINS!</div>
+      <div class="result-photo-flash" id="resultPhotoFlash"></div>
+      <div class="result-detail-text" id="resultDetailText">—</div>
+      <div class="result-physics-row" id="resultPhysicsRow"></div>
+      <div class="result-actions">
+        <button class="res-btn res-save" id="resSaveBtn" onclick="saveWinner()">⭐ SAVE</button>
+        <button class="res-btn res-again" onclick="goTo('raceday')">🔁 AGAIN</button>
+        <button class="res-btn res-garage" onclick="goTo('garage')">🚂 GARAGE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="race-log-bar">
+    <div class="race-log-text" id="raceLog">Race starting…</div>
+  </div>
+</div>
+
+<!-- ══════════════════ SCREEN 5: GARAGE ══════════════════ -->
+<div class="screen" id="s-garage">
+  <div class="screen-header">
+    <button class="back-btn" onclick="goTo('home')">← BACK</button>
+    <div class="screen-title">MY GARAGE</div>
+    <button class="clear-all-btn" onclick="clearGarage()">CLEAR ALL</button>
+  </div>
+  <div class="garage-body">
+    <div class="garage-stats-row" id="garageStats"></div>
+    <div class="garage-section-label" id="garageLabel">0 trains saved</div>
+    <div class="garage-grid" id="garageGrid"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   IRON RAILS v3 — Full Game Logic
+   Audio · Physics · localStorage · 5 Screens
+═══════════════════════════════════════════ */
+
+// ── AUDIO ENGINE ─────────────────────────
+let soundEnabled = true;
+let audioCtx = null;
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq,type,dur,vol=.25,delay=0){
+  if(!soundEnabled) return;
+  try{
+    const c=getCtx(),o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,c.currentTime+delay);
+    g.gain.setValueAtTime(0,c.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol,c.currentTime+delay+.012);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+delay+dur);
+    o.start(c.currentTime+delay);o.stop(c.currentTime+delay+dur+.06);
+  }catch(e){}
+}
+function playNoise(dur,vol=.12,delay=0,freq=400){
+  if(!soundEnabled) return;
+  try{
+    const c=getCtx(),sz=c.sampleRate*dur,b=c.createBuffer(1,sz,c.sampleRate);
+    const d=b.getChannelData(0);for(let i=0;i<sz;i++)d[i]=Math.random()*2-1;
+    const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();
+    f.type='bandpass';f.frequency.value=freq;f.Q.value=.7;
+    s.buffer=b;s.connect(f);f.connect(g);g.connect(c.destination);
+    g.gain.setValueAtTime(0,c.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol,c.currentTime+delay+.015);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+delay+dur);
+    s.start(c.currentTime+delay);s.stop(c.currentTime+delay+dur+.06);
+  }catch(e){}
+}
+const SFX={
+  generate(){ playNoise(.1,.18);[200,400,650].forEach((f,i)=>playTone(f,'sine',.12,.12,i*.09)); },
+  countBeep(n){ playTone(n===0?1100:880,'square',.12,.22); },
+  horn(){ playTone(180,'sawtooth',.45,.32);playTone(220,'sawtooth',.4,.28,.03);playNoise(.5,.1,.02,300); },
+  whistle(){ playTone(1200,'sine',.28,.18);playTone(1500,'sine',.22,.14,.04);playTone(1100,'sine',.18,.1,.2); },
+  chug(speed=1){ const iv=Math.max(.1,.32-speed*.12);for(let i=0;i<3;i++){playNoise(.06,.07,i*iv,200);playTone(80+Math.random()*15,'sawtooth',.08,.1,i*iv+.02);} },
+  slip(){ playNoise(.15,.15,0,800);playTone(300,'sawtooth',.1,.15); },
+  boost(){ playTone(500,'sine',.1,.2);playTone(750,'sine',.12,.18,.08);playTone(1000,'sine',.15,.15,.16); },
+  win(){ [523,659,784,1047].forEach((n,i)=>playTone(n,'sine',.35,.22,i*.11));setTimeout(()=>[523,784,1047].forEach((n,i)=>playTone(n,'triangle',.5,.18,i*.05)),550); },
+  save(){ playTone(523,'sine',.09,.17);playTone(659,'sine',.1,.17,.09);playTone(784,'sine',.14,.17,.18); },
+  tab(){ playTone(440,'sine',.06,.08); },
+};
+function toggleSound(){
+  soundEnabled=!soundEnabled;
+  const label=soundEnabled?'🔊':'🔇';
+  document.getElementById('soundToggleHome').textContent=label;
+  document.getElementById('soundToggleRD').textContent=label;
+}
+document.getElementById('soundToggleHome').addEventListener('click',toggleSound);
+document.getElementById('soundToggleRD').addEventListener('click',toggleSound);
+
+// ── DATA ─────────────────────────────────
+const NAMES={
+  steam:['Iron Duchess','Black Thunder','Old Smoky','The Firestarter','Coal Baron',
+         'Victoria Rex','The Stampede','Boiler King','Ember Jack','The Furnace',
+         'Cinder Queen','Brass Devil','Ironfoot','The Ashmaker','Lady Coalface'],
+  modern:['Velocity 9','Blue Arrow','Hyperion','Steelwind','Apex Express',
+          'Phantom Rail','Circuit Rider','The Javelin','Cascade One','Thunderbolt MK4',
+          'Nexus 7','Silver Dart','Strikezone','Pulsar 4','Grid Runner'],
+  fantasy:['Dragonfire 7','Cloud Breaker','Void Runner','Celestial Hound','Obsidian Storm',
+           'Neon Hydra','Galactic Drifter','The Warpwhistle','Prism Ghost','Void Diesel',
+           'Ember Wraith','Starfall Express','The Iron Witch','Nova Spike','Doomtrain']
+};
+const LOCOS={steam:['🚂','🚃'],modern:['🚄','🚅','🚆'],fantasy:['🚀','⚡','🔥','🌟']};
+const ABILITIES=['Nitro Boost','Rail Grip','Steam Surge','Weight Reducer','Weather Shield',
+  'Track Cleaner','Turbo Exhaust','Wheel Spin','Ghost Wheels','Iron Hide',
+  'Fuel Master','Shock Absorbers','Boiler Overdrive','Cryogenic Rails','Plasma Jets'];
+const TRAITS={
+  steam:['Slow to start — then unstoppable','Classic power, weak in ice','Burns hot, runs forever'],
+  modern:['Balanced all-terrain beast','Glass cannon — pure speed','Tech-enhanced for any surface'],
+  fantasy:['Unpredictable and explosive','Rare speed bursts','Defies the laws of physics']
+};
+const RARITIES=[
+  {name:'Common',  cls:'r-common',  weight:50,bonus:[25,58]},
+  {name:'Rare',    cls:'r-rare',    weight:30,bonus:[45,70]},
+  {name:'Epic',    cls:'r-epic',    weight:15,bonus:[60,82]},
+  {name:'Legendary',cls:'r-legendary',weight:5,bonus:[76,96]}
+];
+const TERRAIN_DATA={
+  flatlands:{speed:1,power:1,grip:1,label:'Flatlands',detail:'FLAT TRACK — PURE SPEED',tLabel:'FLATLANDS'},
+  mountains:{speed:.82,power:1.2,grip:1.1,label:'Mountains',detail:'STEEP GRADES — POWER RULES',tLabel:'MOUNTAIN PASS'},
+  desert:   {speed:.95,power:.9,grip:.85,label:'Desert',detail:'SANDY RAILS — GRIP CRITICAL',tLabel:'DESERT FLATS'},
+  arctic:   {speed:.75,power:.95,grip:.70,label:'Arctic',detail:'ICE RAILS — EXTREME SLIP RISK',tLabel:'ARCTIC TUNDRA'},
+  volcano:  {speed:.88,power:1.05,grip:.9,label:'Volcano',detail:'ROUGH TERRAIN — CHAOS AHEAD',tLabel:'VOLCANIC RIDGE'},
+};
+const WEATHER_DATA={
+  sunny:{icon:'☀️',name:'CLEAR SKIES',detail:'FULL SPEED AHEAD · NO PENALTIES',traction:95,speed:1,power:1,grip:1,gripMod:1,color:'#f0a500'},
+  rain: {icon:'🌧',name:'RAIN SHOWERS',detail:'WET RAILS · MODERATE GRIP LOSS',traction:70,speed:.9,power:.95,grip:.85,gripMod:.85,color:'#4fc3f7'},
+  snow: {icon:'❄️',name:'HEAVY SNOW',detail:'WHEEL SLIP RISK · GRIP PENALTIES ACTIVE',traction:45,speed:.8,power:.9,grip:.72,gripMod:.68,color:'#80deea'},
+  storm:{icon:'⛈',name:'SEVERE STORM',detail:'DANGEROUS CONDITIONS · HIGH SLIP RISK',traction:30,speed:.72,power:.88,grip:.65,gripMod:.55,color:'#7986cb'},
+  fog:  {icon:'🌫',name:'DENSE FOG',detail:'LOW VISIBILITY · SLIGHT GRIP LOSS',traction:80,speed:.88,power:1,grip:.92,gripMod:.92,color:'#b0bec5'},
+};
+const TRACK_DURATIONS={short:22,medium:35,long:50};
+const RARITY_COLORS={Common:'#8890b0',Rare:'#5090f0',Epic:'#c064ff',Legendary:'#f0a500'};
+
+// ── GAME STATE ───────────────────────────
+let cfg={weather:'sunny',terrain:'flatlands',track:'short',style:'random'};
+let racers=[null,null];
+let raceInterval=null,raceTimerInterval=null;
+let raceOngoing=false,raceFinished=false;
+let chugTick=0,raceElapsed=0;
+let lastWinnerIdx=-1;
+
+// ── STORAGE ──────────────────────────────
+const GARAGE_KEY='ironrails_garage_v3';
+function garageLoad(){try{return JSON.parse(localStorage.getItem(GARAGE_KEY))||[];}catch(e){return[];}}
+function garageSave(d){localStorage.setItem(GARAGE_KEY,JSON.stringify(d));}
+function garageAdd(train){
+  const g=garageLoad();
+  if(g.find(t=>t.id===train.id))return false;
+  const t={...train,savedAt:Date.now(),wins:train.wins||0};
+  g.unshift(t);garageSave(g);return true;
+}
+function garageRemoveTrain(id){garageSave(garageLoad().filter(t=>t.id!==id));}
+function clearGarage(){if(confirm('Clear entire garage?')){garageSave([]);renderGarage();updateHomeBadge();SFX.tab();}}
+function updateHomeBadge(){document.getElementById('homeBadge').textContent=garageLoad().length;}
+
+// ── UTILS ────────────────────────────────
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function pickWeighted(items){
+  const total=items.reduce((s,i)=>s+i.weight,0);let r=Math.random()*total;
+  for(const i of items){r-=i.weight;if(r<=0)return i;}return items[items.length-1];
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function statColor(v){return v>=80?'#22c55e':v>=60?'#f0a500':v>=40?'#3b82f6':'#6b7280';}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);
+}
+function setLog(html){document.getElementById('raceLog').innerHTML=html;}
+
+// ── TRAIN GENERATOR ──────────────────────
+function generateTrain(styleHint){
+  const style=styleHint==='random'?pick(['steam','modern','fantasy']):styleHint;
+  const rarity=pickWeighted(RARITIES);
+  const base=rand(...rarity.bonus);
+  const sp=13;
+  return{
+    id:uid(),name:pick(NAMES[style]),style,loco:pick(LOCOS[style]),
+    rarity,ability:pick(ABILITIES),trait:pick(TRAITS[style]),
+    speed:Math.min(99,base+rand(-sp,sp)),
+    power:Math.min(99,base+rand(-sp,sp)),
+    grip:Math.min(99,base+rand(-sp,sp)),
+    boost:Math.min(99,base+rand(-sp,sp)),
+    wins:0,pos:40,hp:100,
+  };
+}
+
+// ── NAVIGATION ───────────────────────────
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  SFX.tab();
+  if(id==='garage'){renderGarage();}
+  if(id==='home'){updateHomeBadge();updateHomeConditions();}
+}
+
+function updateHomeConditions(){
+  const w=WEATHER_DATA[cfg.weather];
+  const tr=TERRAIN_DATA[cfg.terrain];
+  document.getElementById('homeCond1').textContent=w.icon+' '+w.name;
+  document.getElementById('homeCond2').textContent=tr.label.includes('flat')?'🌾 '+tr.label:'⛰ '+tr.label;
+}
+
+// ── OPTION GROUPS ────────────────────────
+[
+  ['weatherOpts','weather'],
+  ['terrainOpts','terrain'],
+  ['trackOpts','track'],
+  ['styleOpts','style'],
+].forEach(([gid,key])=>{
+  document.getElementById(gid).addEventListener('click',e=>{
+    const btn=e.target.closest('.opt-btn');if(!btn)return;
+    document.querySelectorAll(`#${gid} .opt-btn`).forEach(b=>b.classList.remove('sel'));
+    btn.classList.add('sel');
+    cfg[key]=btn.dataset.val;
+    if(key==='weather')updateForecast();
+  });
+});
+
+function updateForecast(){
+  const w=WEATHER_DATA[cfg.weather];
+  document.getElementById('fcIcon').textContent=w.icon;
+  document.getElementById('fcName').textContent=w.name;
+  document.getElementById('fcDetail').textContent=w.detail;
+  const bar=document.getElementById('tractionBar');
+  bar.style.width=w.traction+'%';
+  bar.style.background=w.traction>70?'#22c55e':w.traction>40?'#f59e0b':'#ef4444';
+  document.getElementById('tractionPct').textContent=w.traction+'%';
+}
+
+// ── CINEMATIC INTRO ──────────────────────
+function launchIntro(){
+  SFX.generate();
+  racers[0]=generateTrain(cfg.style);
+  racers[1]=generateTrain(cfg.style);
+
+  const w=WEATHER_DATA[cfg.weather];
+  document.getElementById('introBanner').textContent=`TODAY'S CONDITIONS: ${w.name}`;
+  document.getElementById('introWeatherTag').textContent=`${w.detail} · TRACTION: ${w.traction}%`;
+
+  [0,1].forEach(i=>{
+    const t=racers[i];
+    document.getElementById(`iLoco${i}`).textContent=t.loco;
+    const rb=document.getElementById(`iRarity${i}`);
+    rb.textContent=t.rarity.name.toUpperCase();
+    rb.className='rarity-badge '+t.rarity.cls;
+    document.getElementById(`iName${i}`).textContent=t.name;
+    document.getElementById(`iAbility${i}`).textContent=t.ability+' · '+t.trait;
+    document.getElementById(`iStats${i}`).innerHTML=
+      ['speed','power','grip'].map(s=>`
+        <div class="isb-row">
+          <div class="isb-lbl">${s.slice(0,3).toUpperCase()}</div>
+          <div class="isb-track"><div class="isb-fill" style="width:${t[s]}%;background:${statColor(t[s])}"></div></div>
+        </div>`).join('');
+  });
+
+  goTo('intro');
+  runCountdown();
+}
+
+function runCountdown(){
+  const el=document.getElementById('countdown');
+  let n=3;
+  el.textContent=n;el.classList.remove('intro-go');
+  SFX.countBeep(n);
+  const iv=setInterval(()=>{
+    n--;
+    if(n>0){
+      el.style.animation='none';void el.offsetWidth;
+      el.style.animation='count-pop .45s cubic-bezier(.34,1.56,.64,1)';
+      el.textContent=n;SFX.countBeep(n);
+    }else if(n===0){
+      el.textContent='GO!';el.classList.add('intro-go');
+      el.style.animation='none';void el.offsetWidth;
+      el.style.animation='count-pop .45s cubic-bezier(.34,1.56,.64,1)';
+      SFX.horn();
+    }else{clearInterval(iv);startRace();}
+  },900);
+}
+
+// ── RACE ENGINE ──────────────────────────
+function computeSpeed(train){
+  const w=WEATHER_DATA[cfg.weather];
+  const tr=TERRAIN_DATA[cfg.terrain];
+  const base=
+    train.speed *tr.speed *w.speed *0.35+
+    train.power *tr.power *w.power *0.30+
+    train.grip  *tr.grip  *w.grip  *0.25+
+    train.boost *0.10;
+  const noiseAmp=train.rarity.name==='Legendary'?2.5:train.rarity.name==='Epic'?4.5:train.rarity.name==='Rare'?7:11;
+  return(base+(Math.random()*noiseAmp*2-noiseAmp))/100;
+}
+
+function startRace(){
+  clearInterval(raceInterval);clearInterval(raceTimerInterval);
+  raceOngoing=true;raceFinished=false;raceElapsed=0;chugTick=0;lastWinnerIdx=-1;
+  racers.forEach((t,i)=>{t.pos=40;t.hp=100;});
+
+  // Setup HUD
+  racers.forEach((t,i)=>{
+    document.getElementById(`hudName${i}`).textContent=t.name;
+    document.getElementById(`hudRarity${i}`).textContent=t.rarity.name;
+    document.getElementById(`hudHp${i}`).style.width='100%';
+    document.getElementById(`hudHp${i}`).className='hud-hp-fill hp-green';
+    const r=document.getElementById(`runner${i}`);
+    r.style.left='40px';r.style.transform='';
+    r.innerHTML=`<div class="runner-tag">${t.name}</div>${t.loco}`;
+  });
+
+  const w=WEATHER_DATA[cfg.weather];
+  const tr=TERRAIN_DATA[cfg.terrain];
+  document.getElementById('raceCondLabel').textContent=`${w.icon} ${w.name} · ${tr.tLabel}`;
+  document.getElementById('raceResultOverlay').classList.remove('show');
+  document.getElementById('skipBtn').style.display='block';
+  document.getElementById('resSaveBtn').textContent='⭐ SAVE';
+
+  buildWeatherFX(cfg.weather);
+
+  const arena=document.getElementById('raceArena');
+  const finishX=Math.max(260,(arena.offsetWidth||360)-80);
+  const totalSteps=(TRACK_DURATIONS[cfg.track]*1000)/50;
+  let tick=0;
+
+  // Timer
+  const timerEl=document.getElementById('raceTimer');
+  raceTimerInterval=setInterval(()=>{raceElapsed+=.05;timerEl.textContent=raceElapsed.toFixed(1)+'s';},50);
+
+  // Random events log
+  const events=[
+    (t)=>`<strong>${t.name}</strong> hits a <span class="ev-boost">SPEED SECTION!</span>`,
+    (t)=>`<strong>${t.name}</strong> wheels <span class="ev-slip">SLIP ON THE RAIL!</span>`,
+    (t)=>`<strong>${t.name}</strong> <span class="ev-boost">TURBO BURST!</span> pulls ahead!`,
+    (t)=>`<strong>${t.name}</strong> nearly derails on the <span class="ev-slip">CURVE!</span>`,
+    (t)=>`🌩 Lightning strike near <strong>${t.name}!</strong>`,
+    (t)=>`<strong>${t.name}</strong> fires its <span class="ev-boost">${t.ability}!</span>`,
+  ];
+  let lastEventTick=0;
+
+  raceInterval=setInterval(()=>{
+    tick++;chugTick++;
+    if(chugTick%18===0) SFX.chug(.5+tick/totalSteps*.5);
+
+    racers.forEach((t,i)=>{
+      const w2=WEATHER_DATA[cfg.weather];
+      const spd=computeSpeed(t);
+      const slip=w2.gripMod<.8&&Math.random()<.035;
+      const boost=t.rarity.name==='Legendary'&&Math.random()<.012;
+      const speedBoost=t.rarity.name==='Epic'&&Math.random()<.008;
+      let delta=spd*(1+(tick/totalSteps)*.3)*(slip?.4:1)*(boost?1.55:1)*(speedBoost?1.3:1);
+      delta=Math.max(0,delta+(Math.random()-.45)*.5);
+      t.pos=Math.min(finishX,t.pos+delta*(finishX-40)/totalSteps*1.8);
+      document.getElementById(`runner${i}`).style.left=Math.round(t.pos)+'px';
+
+      // HP drain
+      t.hp=Math.max(0,t.hp-(0.1+(boost?.25:0)+(slip?.05:0)));
+      const hpPct=t.hp;
+      const bar=document.getElementById(`hudHp${i}`);
+      bar.style.width=hpPct+'%';
+      bar.className='hud-hp-fill '+(hpPct>50?'hp-green':hpPct>20?'hp-yellow':'hp-red');
+
+      if(slip){SFX.slip();shakeRunner(i);}
+      if(boost||speedBoost){SFX.boost();spawnSparks(i);}
+    });
+
+    // Catch-up rubber-banding
+    const gap=Math.abs(racers[0].pos-racers[1].pos);
+    if(gap>70){
+      const behind=racers[0].pos<racers[1].pos?0:1;
+      racers[behind].pos+=.55;
+    }
+
+    // Random event log
+    if(tick-lastEventTick>30&&Math.random()<.04){
+      const tIdx=Math.round(Math.random());
+      const evFn=events[Math.floor(Math.random()*events.length)];
+      setLog(evFn(racers[tIdx]));
+      lastEventTick=tick;
+    }
+
+    // Check finish
+    const done0=racers[0].pos>=finishX;
+    const done1=racers[1].pos>=finishX;
+    if(done0||done1||tick>totalSteps*2.5){
+      clearInterval(raceInterval);clearInterval(raceTimerInterval);
+      raceOngoing=false;raceFinished=true;
+      const photo=done0&&done1;
+      const winIdx=done0&&!done1?0:!done0&&done1?1:racers[0].pos>=racers[1].pos?0:1;
+      lastWinnerIdx=winIdx;
+      setTimeout(()=>showResult(winIdx,photo),300);
+    }
+  },50);
+
+  goTo('race');
+  setTimeout(()=>SFX.whistle(),800);
+}
+
+function shakeRunner(idx){
+  const r=document.getElementById(`runner${idx}`);
+  r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');
+  setTimeout(()=>r.classList.remove('shake'),400);
+  const f=document.getElementById('hitFlash');
+  f.classList.add('show');setTimeout(()=>f.classList.remove('show'),100);
+}
+
+function spawnSparks(idx){
+  const arena=document.getElementById('raceArena');
+  const r=document.getElementById(`runner${idx}`);
+  const rx=parseInt(r.style.left)||40;
+  for(let i=0;i<6;i++){
+    const s=document.createElement('div');
+    s.className='spark-el';
+    const ang=Math.random()*Math.PI;
+    const dist=15+Math.random()*20;
+    s.style.cssText=`left:${rx-5}px;bottom:70px;background:${idx===0?'#f0a500':'#5090f0'};
+      --sx:${Math.cos(ang)*dist*-1}px;--sy:${-Math.sin(ang)*dist}px;
+      animation-duration:${.3+Math.random()*.25}s`;
+    arena.appendChild(s);
+    setTimeout(()=>s.remove(),600);
+  }
+}
+
+function showResult(winIdx,photo){
+  const winner=racers[winIdx];
+  const w=WEATHER_DATA[cfg.weather];
+  const tr=TERRAIN_DATA[cfg.terrain];
+  const margin=Math.abs(racers[0].pos-racers[1].pos);
+
+  const effW=Math.round(
+    (winner.speed*tr.speed*w.speed*.35+
+     winner.power*tr.power*w.power*.30+
+     winner.grip*tr.grip*w.grip*.25+
+     winner.boost*.10)*10)/10;
+
+  document.getElementById('resultWinName').textContent=`🏆 ${winner.name} WINS!`;
+  document.getElementById('resultPhotoFlash').textContent=photo?'📷 PHOTO FINISH!':'';
+  document.getElementById('resultDetailText').textContent=
+    photo?'Decided by thousandths of a second':
+    winner.rarity.name==='Legendary'?'Legendary dominance — utterly unstoppable':
+    `Won by ${Math.round(margin)} rail lengths`;
+  document.getElementById('resultPhysicsRow').innerHTML=
+    `<span class="phys-pill">Score: ${effW}</span>
+     <span class="phys-pill">${w.icon} ${w.name}</span>
+     <span class="phys-pill">⛰ ${tr.tLabel}</span>
+     <span class="phys-pill">Margin: ${photo?'Photo':Math.round(margin)+'px'}</span>`;
+
+  document.getElementById('raceResultOverlay').classList.add('show');
+  document.getElementById('skipBtn').style.display='none';
+  SFX.win();
+}
+
+function skipRace(){
+  clearInterval(raceInterval);clearInterval(raceTimerInterval);
+  raceOngoing=false;raceFinished=true;
+  const wi=racers[0].pos>=racers[1].pos?0:1;
+  lastWinnerIdx=wi;
+  setTimeout(()=>showResult(wi,false),100);
+}
+
+function saveWinner(){
+  if(lastWinnerIdx<0||!racers[lastWinnerIdx])return;
+  const t=racers[lastWinnerIdx];
+  t.wins=(t.wins||0)+1;
+  const ok=garageAdd(t);
+  if(ok){
+    SFX.save();showToast('⭐ Saved to Garage!');
+    document.getElementById('resSaveBtn').textContent='✓ Saved!';
+    updateHomeBadge();
+  }else{
+    showToast('Already in Garage!');
+  }
+}
+
+// ── WEATHER FX ───────────────────────────
+function buildWeatherFX(weather){
+  const layer=document.getElementById('wxLayer');
+  layer.innerHTML='';
+  document.getElementById('wxLightning').style.display=weather==='storm'?'block':'none';
+
+  if(weather==='rain'||weather==='storm'){
+    for(let i=0;i<28;i++){
+      const d=document.createElement('div');
+      d.className='wx-rain';
+      const h=8+Math.random()*14;
+      d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*80}%;height:${h}px;opacity:${.25+Math.random()*.4};animation-duration:${.35+Math.random()*.35}s;animation-delay:${Math.random()*.5}s`;
+      layer.appendChild(d);
+    }
+  }
+  if(weather==='snow'){
+    for(let i=0;i<22;i++){
+      const d=document.createElement('div');
+      d.className='wx-snow';
+      d.textContent='❄';
+      d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*80}%;font-size:${.5+Math.random()*.7}rem;opacity:${.2+Math.random()*.5};animation-duration:${2.5+Math.random()*3}s;animation-delay:${Math.random()*2.5}s`;
+      layer.appendChild(d);
+    }
+  }
+  if(weather==='fog'){
+    for(let i=0;i<4;i++){
+      const d=document.createElement('div');
+      d.style.cssText=`position:absolute;left:0;right:0;top:${10+i*18}%;height:40px;background:rgba(180,190,210,.04);pointer-events:none`;
+      layer.appendChild(d);
+    }
+  }
+}
+
+// ── GARAGE ───────────────────────────────
+function renderGarage(){
+  const garage=garageLoad();
+  updateHomeBadge();
+
+  const legendary=garage.filter(t=>t.rarity.name==='Legendary').length;
+  const epic=garage.filter(t=>t.rarity.name==='Epic').length;
+  const wins=garage.reduce((s,t)=>s+(t.wins||0),0);
+
+  document.getElementById('garageStats').innerHTML=`
+    <div class="g-stat"><div class="g-stat-num">${garage.length}</div><div class="g-stat-label">Trains</div></div>
+    <div class="g-stat"><div class="g-stat-num" style="color:#c064ff">${epic}</div><div class="g-stat-label">Epic+</div></div>
+    <div class="g-stat"><div class="g-stat-num">${legendary}</div><div class="g-stat-label">Legendary</div></div>
+    <div class="g-stat"><div class="g-stat-num" style="color:var(--green)">${wins}</div><div class="g-stat-label">Total Wins</div></div>`;
+
+  document.getElementById('garageLabel').textContent=
+    garage.length===0?'No trains saved yet':`${garage.length} train${garage.length!==1?'s':''} in garage`;
+
+  if(garage.length===0){
+    document.getElementById('garageGrid').innerHTML=
+      `<div class="garage-empty">🚂<br>Generate and save your best trains</div>`;
+    return;
+  }
+
+  document.getElementById('garageGrid').innerHTML=garage.map(t=>{
+    const rc=RARITY_COLORS[t.rarity.name]||'#8890b0';
+    return`<div class="garage-card fade-in">
+      <div class="gc-aura" style="background:radial-gradient(ellipse at 70% 0%,${rc} 0%,transparent 70%)"></div>
+      <span class="rarity-badge ${t.rarity.cls} gc-rarity-badge">${t.rarity.name.toUpperCase()}</span>
+      <span class="gc-loco">${t.loco}</span>
+      <div class="gc-name">${t.name}</div>
+      <div class="gc-trait">${t.ability}</div>
+      <div class="gc-wins">${t.wins||0} WIN${(t.wins||0)!==1?'S':''} · ${t.style.toUpperCase()}</div>
+      <div class="gc-bars">
+        ${['speed','power','grip','boost'].map(s=>`
+          <div class="gc-bar-row">
+            <div class="gc-bar-label">${s.slice(0,3).toUpperCase()}</div>
+            <div class="gc-bar-track"><div class="gc-bar-fill" style="width:${t[s]}%;background:${statColor(t[s])}"></div></div>
+          </div>`).join('')}
+      </div>
+      <button class="gc-remove" onclick="removeFromGarage('${t.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function removeFromGarage(id){
+  garageRemoveTrain(id);SFX.tab();renderGarage();updateHomeBadge();
+}
+
+// ── STARS ────────────────────────────────
+const sky=document.getElementById('homeSky');
+for(let i=0;i<65;i++){
+  const s=document.createElement('div');s.className='star';
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*68}%;width:${Math.random()<.25?2:1}px;height:${Math.random()<.25?2:1}px;opacity:${.15+Math.random()*.65};--d:${2+Math.random()*4}s;--dl:${Math.random()*3}s`;
+  sky.appendChild(s);
+}
+
+// ── INIT ─────────────────────────────────
+updateForecast();
+updateHomeBadge();
+updateHomeConditions();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"9f530eda0f264221b93d08e7fbc786bb","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
