@@ -1,7 +1,9 @@
-name            = "ironrails"
-main            = "index"
+﻿name               = "ironrails"
+main               = "worker.js"
 compatibility_date = "2025-05-12"
-account_id      = "84ca5b3892da23a492a25b3ac1aa673f"
+account_id         = "84ca5b3892da23a492a25b3ac1aa673f"
 
-# Static HTML worker — no build step, no KV, no secrets
-# CI/CD: push to main on pdluker/iron-rails → auto-deploys to trains.stluker.com
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
